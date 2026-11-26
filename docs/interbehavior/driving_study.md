@@ -7,9 +7,9 @@
 
 ![HUTB 驾驶实验启动器界面](./Figures/PimaxDriving_Launcher.jpg)
 
-> 上图为较早版本的启动器界面示意；最新版在**眼动 120 Hz 采样**与**数据根目录**之间新增了**记录手柄位姿**复选框。
+> 上图为较早版本的启动器界面示意；最新版在顶部新增了**运行模式**（`Pimax VR 头显` / `桌面单屏（免头显）`）与**后视镜模式**下拉框，在**眼动 120 Hz 采样**与**数据根目录**之间新增了**记录手柄位姿**复选框，并在底部新增了**查看运行日志**按钮与环境概览栏。
 
-3. 选择**驾驶设备**（**Pimax 手柄** 或 **罗技方向盘（G29 / G920 / G923）**）。源码模式下会自动填充**UE4 引擎目录**（`setup.bat -l` 或同级引擎目录，打包版会显示“打包版无需填写”并禁用输入框），并从工程目录自动发现已安装**地图**与**自车车型**。
+3. 选择**驾驶设备**（**Pimax 手柄** 或 **罗技方向盘（G29 / G920 / G923）**），按需切换右上角**运行模式**（默认 **Pimax VR 头显**，免头显调试可切 **桌面单屏（免头显）**）以及**后视镜模式**（默认**注视自适应**，可选全程高清、关闭全部后视镜或旧版 Planar 平面反射对比）。源码模式下会自动填充**UE4 引擎目录**（`setup.bat -l` 或同级引擎目录，打包版会显示“打包版无需填写”并禁用输入框），并从工程目录自动发现已安装的 CARLA / RoadRunner **地图**与**自车车型**。
 4. 如需采集实验数据，请勾选**记录驾驶数据（眼动、操作、头姿、扫视事件、道路及红绿灯）**。默认目标采样率为 **120 Hz**（轻量课堂实验可设为 **20 Hz**），填写或通过**新建被试**创建**被试**名称并确认**数据根目录**。可选开关包括：
 
     - **同步记录内屏截图（驾驶员视角）**：默认 **20 Hz**、640×480 JPEG；可勾选右侧**异步截图（实验）**，使 GPU 回读与 JPEG 编码在独立线程执行，避免阻塞游戏主线程。
@@ -17,7 +17,7 @@
     - **记录手柄位姿（双手 6DoF + 扳机/握把，上肢数字人用）**：默认关闭；开启后会在主表中填充额外的 18 列双手手柄位姿，供下方“肌肉骨骼上肢回放”驱动 MS-Human-700 模型使用。
     - **渲染降档（关阴影/特效/后处理）**：显式设置 `sg.ShadowQuality 0`、`sg.EffectsQuality 0`、`sg.PostProcessQuality 0`，右侧输入框支持附加自定义控制台变量；默认关闭，以保留现有画质与引擎配置。
 
-5. 先点击**检查设置**执行环境预检，确认通过后点击**启动 VR**。启动器将按顺序拉起 Pimax Play、SteamVR 与仿真器。
+5. 先点击**检查设置**执行环境预检，确认通过后点击**启动 VR**（桌面单屏模式下按钮切换为**启动桌面版**）。VR 模式下启动器按顺序拉起 Pimax Play、SteamVR 与仿真器；桌面单屏模式跳过头显校验并以 `-nohmd -windowed -ResX=1920 -ResY=1080` 直接启动。运行后可随时点击**查看运行日志**打开 `Saved\Logs\CarlaUE4.log`。
 6. 使用罗技方向盘时，正式开始记录前请先完整踩放一次油门与刹车踏板，使硬件完成踏板行程初始化。退出仿真器后，点击**打开数据目录**即可查看生成的 CSV 文件。
 
 数据采集开关默认关闭。每次开始采集都会新建 `<session>.csv`（71 列；开启手柄位姿时为 89 列）与 `<session>_gaze.csv`（18 列），不会覆盖历史会话。默认输出根目录在源码构建下为 `Unreal/CarlaUE4/Saved/DrivingStudy/`，在打包版本下为 `CarlaUE4/Saved/DrivingStudy/`；只要填写了合法被试名且启用了数据采集或内屏截图，文件均保存至 `<数据根目录>/<被试>/`。重新加载地图或重新生成自车将开启新的会话文件。
@@ -38,7 +38,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\StartPimaxVR.ps1 -UE4Root 
 
 - 手柄驾驶可传 `-InputDevice controller`；仅调试或驾驶不采集数据时省略 `-RecordDriving`。
 - 可传入 `-RecordHz 20` 进行轻量级 20 Hz 采集，或传入 `-RecordDirectory <本地绝对路径>` 指定输出目录。
-- 常用可选参数：`-ScreenshotDriving -ScreenshotHz 20`（单独截图时同样支持 `-RecordDirectory`）、`-AsyncScreenshot`、`-EyeThreadHz 120`、`-HandPose`、`-PerfDowngrade`。
+- 常用可选参数：`-ScreenshotDriving -ScreenshotHz 20`（单独截图时同样支持 `-RecordDirectory`）、`-AsyncScreenshot`、`-EyeThreadHz 120`、`-HandPose`、`-PerfDowngrade`、`-MirrorMode <default|gaze|high|off|planar>`、`-DesktopMode`。
 - 若从 `setup.bat -l` 或同级引擎目录运行，`StartPimaxVR.ps1` 也会自动识别引擎目录，无需强制传入 `-UE4Root`。
 
 从源码编译需确保 `CarlaUE4.uproject` 中已启用 `LogitechWheelPlugin` 与 `SteamVR` 插件。
@@ -128,6 +128,45 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\StartPimaxVR.ps1 -UE4Root 
 ![type:video](./Videos/MSHuman_ArmReplay.mp4)
 
 
+## 注视自适应后视镜反射（SceneCapture2D）
+
+传统 DReyeVR 依赖 3 个 `UPlanarReflectionComponent` 每帧重绘全场景，VR 下 GPU 开销极高。新版在 [`DReyeVRMirrorCapture.h/.cpp`](https://github.com/OpenHUTB/hutb/blob/hutb/Unreal/CarlaUE4/Source/CarlaUE4/DReyeVR/DReyeVRMirrorCapture.h) 中默认改用**物理投影反射 `USceneCaptureComponent2D` + 眼动注视分级调度**，大幅降低后视镜渲染开销，同时保留物理一致的视角视差：
+
+1. **物理反射投影光学（`FDReyeVRMirrorOptics`）**
+
+    - 将驾驶员眼位关于后视镜标定平面做镜像反射求得虚拟视点 `E' = E - 2((E - P0) · n) n`，按镜面网格 8 个 OBB 顶点计算紧凑视锥 FOV（乘以 `FrustumMargin` 安全余量）与近裁剪面，并通过 Unlit 世界空间射线投影材质 `M_DReyeVR_MirrorCapture` 采样反射纹理。
+    - 在余光降频的非采集帧上，将上次采集时保存的**车体局部坐标系相机基**变换回当前世界坐标，确保车辆高速行驶或转弯时镜内画面与镜框刚体锁定、无漂移。
+
+2. **三级眼动注视自适应调度（`FGazeMirrorScheduler`）**
+
+    - **中央凹注视（Foveal）**：当 `AEgoSensor::GetWorldGazeRay` 提供的世界空间注视射线（支持 Pimax / SRanipal 实时眼动与回放，无硬件眼动时自动退化为 HMD / 相机前向）命中某面镜子的包围球加角裕度（`GazeMarginDeg` / `HeadFallbackMarginDeg`）时，该镜立即切入高分辨率 RenderTarget（内后视镜 `640×240`、左右侧镜 `512×288`，视距 `120 m`）并逐帧刷新。
+    - **注视保持（Hold）**：视线离开镜面后保持高频高分刷新 `HoldTimeSec`（默认 `0.35 s`），避免眨眼或微扫视引起清晰度闪烁。
+    - **余光错峰（Peripheral）**：未注视镜面降档为低分辨率 RenderTarget（内镜 `256×96`、侧镜 `256×144`，视距 `70 m`）与低刷新率（默认 `12 Hz`），并按轮询游标限制每帧至多执行 `MaxPeripheralCapturesPerFrame`（默认 `1`）次余光采集。后视镜捕获已剥离动态阴影、体积雾、AO、SSR、Bloom、动态模糊与后处理，并保留天空、雾效与定向光；切换至外部第三人称视角时自动暂停车内镜面捕获。
+
+3. **配置项与启动开关**
+
+    - 在 `Unreal/CarlaUE4/Config/DReyeVRConfig.ini` 的 `[Mirrors]` 小节中可调整全部参数：
+
+| 参数 | 默认值 | 说明 |
+| --- | --- | --- |
+| `MirrorBackend` | `"SceneCapture"` | `"SceneCapture"`（默认，定分辨率 + 注视自适应）或 `"Planar"`（旧版平面反射） |
+| `EnableGazeAdaptive` | `True` | `True` 开启三级注视分级；`False` 三镜固定高频高分 |
+| `PeripheralHz` | `12.0` | 余光未注视镜面的目标刷新率（Hz） |
+| `GazeMarginDeg` / `HeadFallbackMarginDeg` | `10.0` / `18.0` | 硬件眼动 / 头部朝向回退的锥角判据余量（度） |
+| `HoldTimeSec` | `0.35` | 视线移开后的高分保持时长（秒） |
+| `HighResMaxDistM` / `LowResMaxDistM` | `120.0` / `70.0` | 注视态与余光态最大绘制距离（米） |
+| `RearHighRes*` / `RearLowRes*` | `640×240` / `256×96` | 内后视镜高/低分辨率 RenderTarget 尺寸 |
+| `SideHighRes*` / `SideLowRes*` | `512×288` / `256×144` | 左右外后视镜高/低分辨率 RenderTarget 尺寸 |
+| `MaxPeripheralCapturesPerFrame` | `1` | 单帧最多执行的余光采集面数（轮询错峰） |
+
+    - 命令行与启动器支持即时覆盖：`-DReyeVRMirrors=gaze|high|off|planar`（图形界面对应**后视镜模式**下拉框，命令行脚本对应 `StartPimaxVR.ps1 -MirrorMode`），或 `-DReyeVRMirrorBackend=SceneCapture|Planar`。
+
+4. **材质资产生成与打包回退**
+
+    - 编辑器模式（`WITH_EDITOR`）首次初始化或运行 `HUTB.Mirrors.GenerateMaterialAsset` 自动化测试时，会自动在 `Content/DReyeVR/Custom/` 下确定性生成并保存 `M_DReyeVR_MirrorCapture.uasset` 与 `RT_DReyeVR_MirrorDefault.uasset`。
+    - 若独立打包版（`!WITH_EDITOR`）尚未将 `M_DReyeVR_MirrorCapture.uasset` 烘培进 `Content`，`AEgoVehicle::InitMirrorCaptures()` 会打印警告并自动回退至旧版 `PlanarReflection`，避免镜面黑屏。`DefaultEngine.ini` 默认保留 `r.AllowGlobalClipPlane=True` 以兼容 `planar` 对比模式与回退路径；如项目长期仅使用 `SceneCapture` 模式，可手动设为 `False` 以进一步节省全局裁剪平面着色器开销。
+
+
 ## 筛选查询示例
 
 - **转弯注视分配分析**：筛选 `in_junction=1`、`motion` 为 `left`/`right` 且 `gaze_valid=1` 的行，关联分析 `steer_input`、`gaze_local_*`、`head_yaw_deg` 与 `focus_*`。
@@ -139,7 +178,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\StartPimaxVR.ps1 -UE4Root 
 - `<session>.csv` 默认目标采样率为 **120 Hz**（每渲染帧至多采样一次，低帧率时不插值；可下调至 **20 Hz**）。启用 `-EyeThreadHz 120` 后，`<session>_gaze.csv` 在独立 120 Hz 线程轮询眼动仪并执行经过实机标定的 I-VT 算法（起始阈值 `120 deg/s`、结束阈值 `60 deg/s`、最小持续时间 `20 ms`）。仿真暂停期间不写入数据。
 - CSV 写入器使用带缓冲的 I/O（每秒及会话结束时刷盘）；若磁盘写入失败，录制将安全停止并在日志中输出 `Driving study: write failed`。
 
-开发者自测命令（在源码仓库根目录执行；若使用 `setup.bat -l` 生成的 `Build\engine` 或已设置有效 `UE4_ROOT`，`-UE4Root` 可省略）：
+开发者自测命令（在源码仓库根目录执行；若使用 `setup.bat -l` 生成的 `Build\engine` 或已设置有效 `UE4_ROOT`，`-UE4Root` 可省略；`RunPimaxTests.ps1` 覆盖含 `HUTB.Mirrors.GenerateMaterialAsset`、`HUTB.Mirrors.ProjectiveOptics`、`HUTB.Mirrors.GazeScheduler` 在内的全套 `HUTB.*` C++ 自动化测试）：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Util\Tests\RunPimaxTests.ps1

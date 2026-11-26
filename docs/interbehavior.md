@@ -36,7 +36,7 @@
 
 - 逼真的（可参数化的）后视镜和侧视镜
 
-    - 警告：非常耗性能
+    - 默认采用基于物理反射投影的 `SceneCapture2D` + 眼动注视分级自适应刷新（注视 90 Hz 高清 / 离开保持 0.35 s / 余光 12 Hz 错峰，支持 `-DReyeVRMirrors=gaze|high|off|planar` 切换），亦保留旧版 `PlanarReflection`（高负载，仅建议用于 A/B 对比），详见 [注视自适应后视镜反射](interbehavior/driving_study.md#scenecapture2d)
 
 - 车辆仪表板：
 
